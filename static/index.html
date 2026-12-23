@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notlarım</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand"><img src="/static/icon.svg" alt=""><span>Notlarım</span></div>
+    <div class="new-row">
+      <button id="btnNew" class="btn primary grow" title="Yeni not (Alt+N)">＋ Yeni not</button>
+      <button id="btnNewMenu" class="btn primary" title="Şablondan yeni not">▾</button>
+    </div>
+    <nav id="views"></nav>
+    <div class="sec-h"><span>Klasörler</span><button id="btnAddFolder" class="icon-btn sm" title="Yeni klasör">＋</button></div>
+    <div id="folders"></div>
+    <div class="sec-h"><span>Etiketler</span></div>
+    <div id="tags"></div>
+    <div class="side-foot">
+      <button id="btnTemplates" class="foot-btn" title="Şablonlar">🧩 Şablonlar</button>
+      <button id="btnBackups" class="foot-btn" title="Yedekler">💾 Yedekler</button>
+      <button id="btnSettings" class="foot-btn" title="Diğer">⚙️</button>
+    </div>
+  </aside>
+
+  <section id="listPane">
+    <div class="list-head">
+      <div class="search-wrap">
+        <span class="search-ic">🔍</span>
+        <input id="search" type="search" placeholder="Notlarda ara…  (Ctrl+K)" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="list-sub">
+      <span id="listTitle"></span>
+      <select id="sort" title="Sıralama">
+        <option value="updated">Son düzenlenen</option>
+        <option value="created">Oluşturulma</option>
+        <option value="title">Başlık (A-Z)</option>
+      </select>
+    </div>
+    <div id="noteList"></div>
+  </section>
+
+  <main id="editorPane">
+    <div id="emptyState" class="empty">
+      <div class="empty-ic">📒</div>
+      <p>Bir not seçin ya da yeni bir not oluşturun.</p>
+      <button class="btn primary" id="btnEmptyNew">＋ Yeni not</button>
+      <p class="hint">Alt+N yeni not · Ctrl+K notlarda ara · Ctrl+F notun içinde ara</p>
+    </div>
+    <div id="editorWrap" hidden>
+      <div id="trashBar" class="trash-bar" hidden>
+        <span>🗑️ Bu not çöp kutusunda.</span>
+        <button class="btn" id="btnRestore">Geri yükle</button>
+        <button class="btn danger" id="btnDeleteForever">Kalıcı olarak sil</button>
+      </div>
+      <div id="metaBar" class="meta-bar">
+        <select id="folderSel" title="Klasör"></select>
+        <div id="tagBox" class="tag-box">
+          <span id="tagChips"></span>
+          <input id="tagInput" list="tagList" placeholder="＋ etiket" autocomplete="off" spellcheck="false">
+        </div>
+        <datalist id="tagList"></datalist>
+        <div class="meta-btns">
+          <button id="btnPin" class="icon-btn" title="Başa sabitle">📌</button>
+          <button id="btnFav" class="icon-btn" title="Favorilere ekle">☆</button>
+          <button id="btnRemind" class="icon-btn" title="Hatırlatıcı kur">⏰</button>
+          <button id="btnColor" class="icon-btn" title="Not rengi"><span class="color-dot"></span></button>
+          <button id="btnMore" class="icon-btn" title="Diğer işlemler">⋯</button>
+        </div>
+      </div>
+      <div id="toolbar" class="toolbar"></div>
+      <div id="findBar" class="find-bar" role="search">
+        <div class="search-wrap">
+          <span class="search-ic">🔍</span>
+          <input id="find" type="text" placeholder="Bu notun içinde ara…  (Ctrl+F)" aria-label="Bu notun içinde ara" autocomplete="off" spellcheck="false">
+        </div>
+        <span id="findCount" role="status"></span>
+        <button id="findPrev" class="icon-btn" title="Önceki (Shift+Enter)" aria-label="Önceki sonuç" disabled>↑</button>
+        <button id="findNext" class="icon-btn" title="Sonraki (Enter)" aria-label="Sonraki sonuç" disabled>↓</button>
+        <button id="replToggle" class="btn sm" aria-expanded="false" title="Bul ve değiştir (Ctrl+H)">Değiştir</button>
+        <button id="findClear" class="icon-btn" title="Temizle (Esc)" aria-label="Aramayı temizle" hidden>✕</button>
+      </div>
+      <div id="replBar" class="find-bar" hidden>
+        <input id="repl" type="text" placeholder="Yerine yazılacak metin" aria-label="Yerine yazılacak metin" autocomplete="off" spellcheck="false">
+        <button id="replOne" class="btn sm" disabled>Bunu değiştir</button>
+        <button id="replAll" class="btn sm" disabled>Tümünü değiştir</button>
+      </div>
+      <div id="scroller" class="scroller">
+        <div class="doc">
+          <input id="title" class="title" placeholder="Başlık" autocomplete="off">
+          <div id="editor" class="editor" contenteditable="true" spellcheck="true"
+               data-placeholder="Yazmaya başlayın…   (- liste · [] yapılacak · # başlık · resim yapıştırabilirsiniz)"></div>
+        </div>
+      </div>
+      <div class="status-bar">
+        <span id="saveStatus"></span>
+        <span id="stats"></span>
+        <span id="dates"></span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" id="modalBox">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="modalClose" title="Kapat">✕</button></div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+<div id="menu" class="menu" hidden></div>
+<div id="toasts"></div>
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<input type="file" id="attachInput" multiple hidden>
+<input type="file" id="importInput" accept=".txt,.md,.markdown,.html,.htm,text/plain,text/markdown,text/html" multiple hidden>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+data/
+Islerim/
+build/
+dist/
+__pycache__/
+*.spec
+*.pyc
+*.exe
+*.log
+*.db
