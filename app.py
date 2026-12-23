@@ -32,13 +32,18 @@ from io import BytesIO
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 APP_NAME = "Notlarım"
+VERSION = "1.0"
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("NOTLARIM_PORT", "8765"))
 URL = f"http://{HOST}:{PORT}/"
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-STATIC_DIR = os.path.join(APP_DIR, "static")
-DATA_DIR = os.path.join(APP_DIR, "data")
+FROZEN = bool(getattr(sys, "frozen", False))   # Notlarim.exe olarak mı çalışıyor
+STATIC_DIR = os.path.join(getattr(sys, "_MEIPASS", APP_DIR), "static")
+# Exe'de veriler kullanıcının uygulama verileri klasöründe, Notlarim.pyw ile çalışınca bu klasörün içinde durur.
+DATA_DIR = os.environ.get("NOTLARIM_DIR") or (
+    os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "Notlarim") if FROZEN
+    else os.path.join(APP_DIR, "data"))
 IMG_DIR = os.path.join(DATA_DIR, "images")
 FILE_DIR = os.path.join(DATA_DIR, "dosyalar")   # not ekleri (PDF, Word, Excel...)
 BACKUP_DIR = os.path.join(DATA_DIR, "yedekler")
@@ -702,7 +707,8 @@ def h_state(h, q):
         tags.sort(key=lambda t: fold(t["tag"]))
         templates = [dict(r) for r in c.execute("SELECT id,name FROM templates")]
         templates.sort(key=lambda t: fold(t["name"]))
-    h.send_json({"counts": counts, "folders": folders, "tags": tags, "templates": templates, "now": now_ms()})
+    h.send_json({"counts": counts, "folders": folders, "tags": tags, "templates": templates, "now": now_ms(),
+                 "exe": FROZEN, "version": VERSION})
 
 
 def h_list(h, q):
@@ -1115,6 +1121,16 @@ def h_events(h, q):
     h.send_json({"events": ev, "now": now_ms()})
 
 
+def h_startup(h, q):
+    """Windows açılışında arka planda başlatma (yalnız exe sürümünde)."""
+    if not FROZEN:
+        raise ApiError(400, "Bu ayar yalnız kurulu sürümde kullanılabilir")
+    import kurulum
+    if h.command == "POST":
+        kurulum.set_startup(bool(h.read_json().get("on")))
+    h.send_json({"on": kurulum.startup_enabled()})
+
+
 def h_shutdown(h, q):
     h.send_json({"ok": True})
     STOP.set()
@@ -1152,6 +1168,8 @@ ROUTES = [
     ("POST", r"/api/open-file", h_open_file),
     ("POST", r"/api/islerim", h_islerim),
     ("GET", r"/api/events", h_events),
+    ("GET", r"/api/startup", h_startup),
+    ("POST", r"/api/startup", h_startup),
     ("POST", r"/api/shutdown", h_shutdown),
 ]
 

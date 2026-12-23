@@ -1499,15 +1499,21 @@ function bindUI() {
   // Alt düğmeler
   $('#btnTemplates').onclick = templatesModal;
   $('#btnBackups').onclick = () => backupsModal().catch(e => toast(e.message, 'error'));
-  $('#btnSettings').onclick = e => {
+  $('#btnSettings').onclick = async e => {
+    const btn = e.currentTarget;
+    const st = S.state.exe ? await api('GET', '/api/startup').catch(() => null) : null;
     const dark = document.documentElement.dataset.theme === 'dark';
-    showMenu(e.currentTarget, [
+    showMenu(btn, [
       { icon: dark ? '☀️' : '🌙', label: dark ? 'Açık tema' : 'Koyu tema', action: toggleTheme },
       { icon: '⌨️', label: 'Klavye kısayolları', action: shortcutsModal },
       { icon: '🧹', label: 'Boş notları temizle', action: cleanBlanks },
       { icon: '📥', label: 'Notları içe aktar (.txt, .md, .html)', action: () => $('#importInput').click() },
       { icon: '📦', label: 'Tüm notları dışa aktar (.zip)', action: () => { location.href = '/api/export-all'; } },
       { icon: '📂', label: 'Veri klasörünü aç', action: () => api('POST', '/api/open-folder?which=veri') },
+      ...(st ? [{ icon: st.on ? '✅' : '🚀', label: st.on ? 'Windows açılınca başlıyor (kapat)' : 'Windows açılınca başlat', action: async () => {
+        const r = await api('POST', '/api/startup', { on: !st.on });
+        toast(r.on ? 'Windows açılınca arka planda başlayacak' : 'Windows açılınca başlamayacak');
+      } }] : []),
       { sep: true },
       { icon: '⏻', label: 'Notlarım\'ı tamamen kapat', danger: true, action: shutdown },
     ]);
